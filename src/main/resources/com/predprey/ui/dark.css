@@ -1,0 +1,257 @@
+/* Dark theme for the Predator-Prey simulator. Rounded corners on every
+ * panel-like element to give the UI a modern, cohesive look. */
+
+.root {
+    -fx-base: #2a2a2a;
+    -fx-background: #181818;
+    -fx-control-inner-background: #2a2a2a;
+    -fx-accent: #6c8ebf;
+    -fx-focus-color: #6c8ebf;
+    -fx-faint-focus-color: rgba(108, 142, 191, 0.25);
+    -fx-text-fill: #e0e0e0;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Cantarell", Arial, sans-serif;
+    -fx-font-size: 12px;
+}
+
+.label {
+    -fx-text-fill: #e0e0e0;
+}
+
+.section-header {
+    -fx-text-fill: #b0c4de;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 4 0 2 0;
+}
+
+/* ---- Buttons ---------------------------------------------------- */
+.button {
+    -fx-background-color: #3a4a6e;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+.button:hover {
+    -fx-background-color: #4a5a82;
+}
+.button:pressed {
+    -fx-background-color: #2c3a5e;
+}
+.button:focused {
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+}
+
+/* ---- Sliders ---------------------------------------------------- */
+.slider .track {
+    -fx-background-color: #3a3a3a;
+    -fx-background-radius: 4;
+    -fx-pref-height: 6;
+}
+.slider .thumb {
+    -fx-background-color: #6c8ebf;
+    -fx-background-radius: 50%;
+    -fx-pref-width: 14;
+    -fx-pref-height: 14;
+}
+.slider .thumb:hover {
+    -fx-background-color: #88a8d8;
+}
+
+/* ---- Text fields (slider editor) -------------------------------- */
+.text-field {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #e8e8e8;
+    -fx-prompt-text-fill: #888;
+    -fx-background-radius: 4;
+    -fx-border-color: #4a5a7e;
+    -fx-border-radius: 4;
+    -fx-padding: 2 6 2 6;
+    -fx-font-family: "JetBrains Mono", "Consolas", "monospace";
+}
+.text-field:focused {
+    -fx-border-color: #6c8ebf;
+    -fx-background-color: #232323;
+}
+
+/* The clickable read-only value label next to each slider. */
+.value-label {
+    -fx-text-fill: #cdd6f4;
+    -fx-background-color: #232323;
+    -fx-background-radius: 4;
+    -fx-padding: 2 6 2 6;
+    -fx-font-family: "JetBrains Mono", "Consolas", "monospace";
+    -fx-cursor: hand;
+}
+.value-label:hover {
+    -fx-background-color: #303030;
+}
+
+/* ---- Status read-out -------------------------------------------- */
+.status-label {
+    -fx-text-fill: #cdd6f4;
+    -fx-font-family: "JetBrains Mono", "Consolas", "monospace";
+    -fx-font-size: 11px;
+}
+.stat-card {
+    -fx-background-color: #232323;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+    -fx-border-color: #2e2e2e;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+}
+.stat-card .stat-title {
+    -fx-text-fill: #8a8f99;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+}
+.stat-card .stat-value {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 14px;
+    -fx-font-family: "JetBrains Mono", "Consolas", "monospace";
+}
+
+/* ---- ScrollPane ------------------------------------------------- */
+.scroll-pane {
+    -fx-background: #181818;
+    -fx-background-color: transparent;
+}
+.scroll-pane > .viewport {
+    -fx-background-color: #181818;
+}
+.scroll-bar {
+    -fx-background-color: #181818;
+}
+.scroll-bar .thumb {
+    -fx-background-color: #444;
+    -fx-background-radius: 6;
+}
+.scroll-bar .thumb:hover {
+    -fx-background-color: #555;
+}
+
+/* ---- SplitPane -------------------------------------------------- */
+.split-pane {
+    -fx-background-color: #181818;
+    -fx-padding: 0;
+}
+.split-pane > .split-pane-divider {
+    -fx-background-color: #2a2a2a;
+    -fx-padding: 0 1 0 1;
+}
+
+/* ---- Charts ----------------------------------------------------- */
+.chart {
+    -fx-background-color: #232323;
+    -fx-background-radius: 10;
+    -fx-padding: 8;
+}
+.chart-plot-background {
+    -fx-background-color: #1a1a1a;
+    -fx-background-radius: 6;
+}
+.chart-content {
+    -fx-padding: 6;
+}
+.chart-title {
+    -fx-text-fill: #e8e8e8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #2a2a2a;
+}
+.axis {
+    -fx-tick-label-fill: #b0b0b0;
+    -fx-font-size: 10px;
+}
+.axis-label {
+    -fx-text-fill: #b0b0b0;
+}
+.chart-legend {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+    -fx-orientation: horizontal;
+    -fx-hgap: 14;
+    -fx-vgap: 4;
+}
+/* Trait chart has five series — tighter spacing and a smaller font so all
+ * names fit on a single row at typical right-column widths. */
+.trait-chart .chart-legend {
+    -fx-hgap: 8;
+    -fx-padding: 4 6 4 6;
+}
+.trait-chart .chart-legend .label,
+.trait-chart .chart-legend-item .label {
+    -fx-font-size: 10px;
+}
+.chart-legend .label,
+.chart-legend-item,
+.chart-legend-item .label {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 11px;
+}
+.chart-legend-item-symbol {
+    -fx-background-radius: 3;
+    -fx-padding: 3;
+}
+
+/* Population chart: matches the grid colours exactly so a yellow line on the
+ * chart corresponds to the yellow rabbits on the grid, red line = red wolves. */
+.population-chart .default-color0.chart-series-line {
+    -fx-stroke: #fff700;
+    -fx-stroke-width: 2.5px;
+}
+.population-chart .default-color1.chart-series-line {
+    -fx-stroke: #ff0000;
+    -fx-stroke-width: 2.5px;
+}
+.population-chart .default-color0.chart-legend-item-symbol {
+    -fx-background-color: #fff700;
+}
+.population-chart .default-color1.chart-legend-item-symbol {
+    -fx-background-color: #ff0000;
+}
+
+/* Trait chart: a distinct palette so the five normalised series remain
+ * readable against the dark plot background. */
+.trait-chart .default-color0.chart-series-line { -fx-stroke: #88c0d0; -fx-stroke-width: 2px; }
+.trait-chart .default-color1.chart-series-line { -fx-stroke: #ebcb8b; -fx-stroke-width: 2px; }
+.trait-chart .default-color2.chart-series-line { -fx-stroke: #a3be8c; -fx-stroke-width: 2px; }
+.trait-chart .default-color3.chart-series-line { -fx-stroke: #b48ead; -fx-stroke-width: 2px; }
+.trait-chart .default-color4.chart-series-line { -fx-stroke: #d08770; -fx-stroke-width: 2px; }
+.trait-chart .default-color0.chart-legend-item-symbol { -fx-background-color: #88c0d0; }
+.trait-chart .default-color1.chart-legend-item-symbol { -fx-background-color: #ebcb8b; }
+.trait-chart .default-color2.chart-legend-item-symbol { -fx-background-color: #a3be8c; }
+.trait-chart .default-color3.chart-legend-item-symbol { -fx-background-color: #b48ead; }
+.trait-chart .default-color4.chart-legend-item-symbol { -fx-background-color: #d08770; }
+
+/* ---- Separator -------------------------------------------------- */
+.separator .line {
+    -fx-border-color: #2a2a2a;
+}
+
+/* ---- Tooltip ---------------------------------------------------- */
+.tooltip {
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: #e0e0e0;
+    -fx-background-radius: 6;
+    -fx-padding: 6;
+    -fx-font-size: 11px;
+}
+
+/* ---- Card-like wrappers ---------------------------------------- */
+.card {
+    -fx-background-color: #232323;
+    -fx-background-radius: 10;
+}
+
+.canvas-holder {
+    -fx-background-color: #111;
+    -fx-background-radius: 10;
+}

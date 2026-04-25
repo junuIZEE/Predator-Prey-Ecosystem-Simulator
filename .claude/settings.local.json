@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(java -version)",
+      "Bash(mvn -version)",
+      "Bash(git --version)",
+      "Read(//usr/share/java/**)",
+      "Read(//home/junu/**)",
+      "Bash(javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/com/predprey/model/*.java src/main/java/com/predprey/sim/*.java)",
+      "Bash(dnf list *)",
+      "Bash(curl -sSL --head --max-time 5 \"https://download2.gluonhq.com/openjfx/23.0.1/openjfx-23.0.1_linux-x64_bin-sdk.zip\")",
+      "Read(//tmp/**)",
+      "Bash(curl -sSL -o javafx-sdk.zip \"https://download2.gluonhq.com/openjfx/23.0.1/openjfx-23.0.1_linux-x64_bin-sdk.zip\")",
+      "Bash(unzip -q javafx-sdk.zip)",
+      "Bash(javac --release 21 -d target/classes -cp target/classes -sourcepath src/test/java src/test/java/com/predprey/SimulationSmokeTest.java)",
+      "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 1500 42)",
+      "Bash(javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/com/predprey/sim/SimulationParameters.java)",
+      "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 2000 42)",
+      "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 2000 7)",
+      "Bash(sudo -n dnf install -y maven)",
+      "Bash(curl -sSL --head --max-time 5 \"https://dlcdn.apache.org/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz\")",
+      "Bash(curl -sSL \"https://dlcdn.apache.org/maven/maven-3/\")",
+      "Bash(mkdir -p ~/.local/share ~/.local/bin)",
+      "Bash(curl -sSL -o maven.tar.gz \"https://dlcdn.apache.org/maven/maven-3/3.9.15/binaries/apache-maven-3.9.15-bin.tar.gz\")",
+      "Bash(tar xzf *)",
+      "Bash(rm maven.tar.gz)",
+      "Bash(ln -sfn ~/.local/share/apache-maven-3.9.15 ~/.local/share/maven)",
+      "Bash(mvn -B -q clean compile)",
+      "Bash(mvn -B -q javafx:run)",
+      "Bash(mvn -B javafx:run)",
+      "Bash(ps -eo pid,cmd --no-headers)",
+      "Bash(pkill -f 'com\\\\.predprey\\\\.App')",
+      "Bash(mvn -B -q compile)",
+      "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 200 42)",
+      "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 100 42)",
+      "Bash(javac -d target/classes -cp target/classes src/test/java/com/predprey/SimulationSmokeTest.java)"
+    ]
+  }
+}
