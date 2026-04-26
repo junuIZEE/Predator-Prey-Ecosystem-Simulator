@@ -46,6 +46,14 @@ public class ControlPanel {
     private final StatCard wolfReproCard = new StatCard("W. REPRO");
     private final StatCard wolfAgeCard = new StatCard("W. MAX AGE");
 
+    /**
+     * Build the sidebar wired against the supplied parameters object. Slider
+     * value-changed listeners write back into {@code params} immediately so
+     * the simulation picks them up on the next tick (or, for "Initial
+     * conditions" sliders, on the next reset).
+     *
+     * @param params live parameter bundle to mutate
+     */
     public ControlPanel(SimulationParameters params) {
         EditableSlider speed = new EditableSlider("Speed (ticks/s)",
                 1, 144, params.getTicksPerSecond(), "%.1f",
@@ -129,10 +137,19 @@ public class ControlPanel {
         root.setAlignment(Pos.TOP_LEFT);
     }
 
+    /** @return the root JavaFX node to mount in a parent layout. */
     public VBox getRoot() { return root; }
+
+    /** @return the Start/Pause toggle button. {@link MainView} hooks its action. */
     public Button getStartPauseButton() { return startPauseButton; }
+
+    /** @return the Step button (advance one tick while paused). */
     public Button getStepButton() { return stepButton; }
+
+    /** @return the Reset button (rebuild the world with the current parameters). */
     public Button getResetButton() { return resetButton; }
+
+    /** @return the Export-CSV button (write the simulation history to a file). */
     public Button getExportButton() { return exportButton; }
 
     /**

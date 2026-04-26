@@ -16,7 +16,21 @@ public class Grid {
     private final int width;
     private final int height;
     private final Cell[][] cells;
+    /**
+     * Running count of cells with grass, kept in sync by every mutation
+     * through {@link #setGrass(int, int, boolean)}. Lets snapshot recording
+     * be O(1) instead of O(W·H) on every tick — material at multi-million-cell
+     * grid sizes.
+     */
+    private int grassCount = 0;
 
+    /**
+     * Allocate a {@code width × height} grid of empty cells.
+     *
+     * @param width  number of columns (must be {@code > 0})
+     * @param height number of rows (must be {@code > 0})
+     * @throws IllegalArgumentException if either dimension is non-positive
+     */
     public Grid(int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Grid dimensions must be positive");
@@ -31,7 +45,10 @@ public class Grid {
         }
     }
 
+    /** @return number of columns. */
     public int getWidth() { return width; }
+
+    /** @return number of rows. */
     public int getHeight() { return height; }
 
     /** @return positive remainder of {@code v mod m}, never negative. */
@@ -40,15 +57,51 @@ public class Grid {
         return r < 0 ? r + m : r;
     }
 
+    /**
+     * @param x any integer column index, possibly out-of-bounds
+     * @return the equivalent in-bounds column after toroidal wrap-around
+     */
     public int wrapX(int x) { return wrap(x, width); }
+
+    /**
+     * @param y any integer row index, possibly out-of-bounds
+     * @return the equivalent in-bounds row after toroidal wrap-around
+     */
     public int wrapY(int y) { return wrap(y, height); }
 
     /**
      * Fetch the cell at the given coordinates. Coordinates are wrapped, so any
      * integer pair is valid.
+     *
+     * @param x column (any integer; wrapped)
+     * @param y row (any integer; wrapped)
+     * @return the cell at the wrapped coordinates
      */
     public Cell getCell(int x, int y) {
         return cells[wrapX(x)][wrapY(y)];
+    }
+
+    /**
+     * Set the grass state of the cell at {@code (x, y)} and update the running
+     * grass counter accordingly. This is the only supported way to mutate
+     * grass — {@code Cell.setGrass} is package-private so the counter cannot
+     * drift out of sync.
+     *
+     * @param x        column (wrapped)
+     * @param y        row (wrapped)
+     * @param hasGrass new grass state
+     */
+    public void setGrass(int x, int y, boolean hasGrass) {
+        Cell c = getCell(x, y);
+        if (c.hasGrass() == hasGrass) return;
+        c.setGrass(hasGrass);
+        if (hasGrass) grassCount++;
+        else grassCount--;
+    }
+
+    /** @return the number of cells currently growing grass. */
+    public int getGrassCount() {
+        return grassCount;
     }
 
     /**

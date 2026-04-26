@@ -23,6 +23,7 @@ public class PopulationChart {
     private final XYChart.Series<Number, Number> rabbitSeries = new XYChart.Series<>();
     private final XYChart.Series<Number, Number> wolfSeries = new XYChart.Series<>();
 
+    /** Build a fresh chart with empty {@code Rabbits} and {@code Wolves} series. */
     public PopulationChart() {
         xAxis = new NumberAxis();
         xAxis.setLabel("Tick");
@@ -48,11 +49,17 @@ public class PopulationChart {
         chart.getData().add(wolfSeries);
     }
 
+    /** @return the underlying JavaFX node to add into a scene graph. */
     public LineChart<Number, Number> getChart() {
         return chart;
     }
 
-    /** Append the latest snapshot's counts to both series, dropping old points. */
+    /**
+     * Append the latest snapshot's counts to both series, dropping the oldest
+     * data points if the rolling window has been exceeded.
+     *
+     * @param s the snapshot to record on the chart
+     */
     public void append(PopulationSnapshot s) {
         rabbitSeries.getData().add(new XYChart.Data<>(s.getStep(), s.getRabbits()));
         wolfSeries.getData().add(new XYChart.Data<>(s.getStep(), s.getWolves()));
@@ -66,6 +73,7 @@ public class PopulationChart {
         }
     }
 
+    /** Discard every recorded data point. Called when the simulation is reset. */
     public void clear() {
         rabbitSeries.getData().clear();
         wolfSeries.getData().clear();

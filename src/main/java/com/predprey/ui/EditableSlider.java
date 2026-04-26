@@ -22,8 +22,14 @@ import javafx.scene.layout.VBox;
  */
 public class EditableSlider {
 
-    /** Functional setter so we don't depend on java.util.function for an inner type. */
-    public interface DoubleSetter { void accept(double value); }
+    /**
+     * Functional setter so we don't depend on {@code java.util.function} for an
+     * inner type. Invoked whenever the slider value changes.
+     */
+    public interface DoubleSetter {
+        /** @param value the new slider value */
+        void accept(double value);
+    }
 
     private final VBox root;
     private final Slider slider;
@@ -32,6 +38,17 @@ public class EditableSlider {
     private final TextField valueEditor;
     private final String format;
 
+    /**
+     * Build a labelled, editable slider.
+     *
+     * @param name     human-readable parameter name shown on the left of the header
+     * @param min      slider minimum (also the lower clamp on edited values)
+     * @param max      slider maximum (also the upper clamp on edited values)
+     * @param init     initial value; should fall in {@code [min, max]}
+     * @param format   {@link String#format} pattern for the value read-out (e.g. {@code "%.2f"} or {@code "%.0f"})
+     * @param onChange callback invoked whenever the underlying slider's value changes,
+     *                 whether from a drag, a programmatic set, or a direct text edit
+     */
     public EditableSlider(String name,
                           double min, double max, double init,
                           String format,
@@ -71,7 +88,10 @@ public class EditableSlider {
         root = new VBox(2, header, slider);
     }
 
+    /** @return the JavaFX node (header row + slider) to mount in a parent layout. */
     public VBox getRoot() { return root; }
+
+    /** @return the underlying {@link Slider}; subscribe to its value property for change events. */
     public Slider getSlider() { return slider; }
 
     private void startEditing() {

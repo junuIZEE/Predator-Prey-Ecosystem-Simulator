@@ -1,0 +1,134 @@
+Predator-Prey Ecosystem Simulator — Code Review
+================================================
+
+Issues are listed in roughly decreasing order of severity.
+
+
+REAL BUGS
+---------
+
+1. README's smoke-test invocation is broken on a fresh checkout.
+   src/test/java/com/predprey/SimulationSmokeTest.java lives under
+   src/test/java/, so `mvn -q -DskipTests compile` skips it (it only compiles
+   main sources to target/classes). The README then tells the reader to run:
+       java -cp target/classes com.predprey.SimulationSmokeTest 2000 42
+   Verified: after `mvn clean` + `mvn -q -DskipTests compile`, this fails with
+   ClassNotFoundException. The class only exists after `mvn test-compile`, and
+   then it lives in target/test-classes.
+
+   Fix (pick one):
+   - Move the file to src/main/java/com/predprey/SimulationSmokeTest.java
+     (cleanest — despite the name it isn't a JUnit test, just a `main`), OR
+   - Update the README to use `mvn -q test-compile` and the classpath
+     `-cp target/classes:target/test-classes`.
+
+
+2. README colour key contradicts the renderer.
+   README says: "green = grass, tan = bare, white = rabbit, red = wolf".
+   But GridRenderer.RABBIT_COLOR = Color.rgb(255, 247, 0) (bright yellow), and
+   dark.css lines 207-215 also use #fff700 for the rabbit chart series.
+   Should say "yellow = rabbit".
+
+
+LATENT / FRAGILITY ISSUES
+-------------------------
+
+3. MainView registers listeners that read `renderer` before it's assigned.
+   MainView.java:59-60 attaches:
+       canvas.widthProperty().addListener((o, ov, nv) ->
+           renderer().render(simulation.getWorld()));
+       canvas.heightProperty().addListener((o, ov, nv) ->
+           renderer().render(simulation.getWorld()));
+       this.renderer = new GridRenderer(canvas);
+   At the moment those listeners are registered, `this.renderer` is still null.
+   It happens to work because canvas dimensions don't fire during construction,
+   but reordering — build `renderer` first, then attach the listeners — removes
+   the foot-gun.
+
+
+4. Wolf.act has a dead defensive guard.
+   Wolf.java:47 checks `if (!isAlive()) return;` after the hunt/move block, but
+   neither huntStep nor moveRandomly ever sets `alive = false`. The same dead
+   guard exists in Rabbit.act:44. Either remove it or document why it's there.
+
+
+5. Wolf.huntStep returns true when the next step is blocked by another wolf.
+   Wolf.java:84-87:
+       // Cell is blocked by a non-prey occupant — abort the step but
+       // still treat it as "hunting" so we don't wander randomly.
+       return true;
+   The comment says it's intentional, but the consequence is: a wolf with prey
+   in vision but a wolf in the way will sit completely still, declining even
+   random movement, until the blocker leaves. In dense wolf populations this
+   can let a wolf starve while staring at unreachable prey. Worth deciding
+   whether falling through to moveRandomly would be more biologically
+   plausible.
+
+
+6. Age traits are `double` but ages are integers.
+   Traits.maxAge is typed double, and SimulationParameters.rabbitMaxAge /
+   wolfMaxAge setters take double. The age comparison in
+   Animal.hasDiedOfOldAge (`age >= traits.getMaxAge()`) auto-promotes the int.
+   It works, but it lets a slider produce 50.7 and hides the integer
+   truncation. Either type these as int, or use "%.0f" slider formatting
+   consistently.
+
+
+MINOR / STYLISTIC
+-----------------
+
+7. defaultRabbitTraits() sets vision = 0 but it still gets "mutated".
+   SimulationParameters.defaultRabbitTraits() returns new Traits(0.0, ...).
+   Traits.mutated() then jitters it every generation as 0 * factor = 0.
+   Harmless today, but if anyone ever flips a rabbit's vision to non-zero in
+   defaultRabbitTraits, it'll silently start mutating with no UI exposure.
+
+
+8. Redundant clearOccupant() in Wolf.huntStep.
+   Wolf.java:76 calls target.clearOccupant() and then target.setOccupant(this)
+   two lines later — the clear is a no-op since setOccupant overwrites.
+   Pure style nit.
+
+
+9. Simulation.getHistory() and World.getAnimals() return live mutable lists.
+   Anything that calls .add() / .remove() on them (e.g. a future test)
+   corrupts simulation state. Wrapping the returns in
+   Collections.unmodifiableList(...) would be more defensive.
+
+
+PERFORMANCE (vs. the README's "5000×5000" claim)
+------------------------------------------------
+
+10. Simulation.recordSnapshot re-counts grass over the entire grid every tick.
+    For a 5000×5000 grid that's 25M cells/tick scanned just for the grass
+    count. A running counter incremented in regrowGrass and decremented in
+    Rabbit.eatGrassHere would be O(events) instead of O(grid).
+
+
+11. World.findEmptyAdjacent shuffles all 8 neighbours per call.
+    Cheap, but with thousands of agents per tick it's measurable. A
+    "draw a random index, then linear-probe forward" pattern would be O(1)
+    on average.
+
+
+DOCUMENTATION
+-------------
+
+12. README's "Tunable parameters" table omits rabbitInitialEnergy (10) and
+    wolfInitialEnergy (20). Both are real knobs in SimulationParameters that
+    affect the first dozen ticks materially.
+
+
+13. README describes "Wolf max age" and "Rabbit max age" as "inheritable"
+    without noting they're stored as double. See item 6 — minor docs/code
+    mismatch.
+
+
+SUMMARY
+-------
+
+The simulation itself runs cleanly, compiles without warnings on JDK 21, and
+produces sensible Lotka-Volterra-style cycles. The core OOP design is solid;
+most of the above is polish. The only items that actually break a documented
+user flow are #1 (smoke-test path) and #2 (colour key) — those should be
+fixed first.

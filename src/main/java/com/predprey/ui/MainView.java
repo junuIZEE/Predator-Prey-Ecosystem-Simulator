@@ -49,6 +49,13 @@ public class MainView {
     private final Pane canvasHolder;
     private final Canvas canvas;
 
+    /**
+     * Construct the full scene graph for the supplied {@code simulation},
+     * wire all buttons, and seed the chart and stat cards with the initial
+     * snapshot. Does not start the loop — the user must click "Start".
+     *
+     * @param simulation the simulation to drive and visualise
+     */
     public MainView(Simulation simulation) {
         this.simulation = simulation;
         this.canvas = new Canvas(800, 800);
@@ -56,10 +63,12 @@ public class MainView {
         canvasHolder.getStyleClass().add("canvas-holder");
         canvas.widthProperty().bind(canvasHolder.widthProperty());
         canvas.heightProperty().bind(canvasHolder.heightProperty());
-        canvas.widthProperty().addListener((o, ov, nv) -> renderer().render(simulation.getWorld()));
-        canvas.heightProperty().addListener((o, ov, nv) -> renderer().render(simulation.getWorld()));
 
+        // Build the renderer before attaching the resize listeners so the
+        // listener bodies cannot dereference a null `renderer` field.
         this.renderer = new GridRenderer(canvas);
+        canvas.widthProperty().addListener((o, ov, nv) -> renderer.render(simulation.getWorld()));
+        canvas.heightProperty().addListener((o, ov, nv) -> renderer.render(simulation.getWorld()));
         this.populationChart = new PopulationChart();
         this.traitChart = new TraitEvolutionChart(simulation.getParameters());
         this.controlPanel = new ControlPanel(simulation.getParameters());
@@ -95,12 +104,9 @@ public class MainView {
         renderer.render(simulation.getWorld());
     }
 
+    /** @return the top-level node to mount in a {@link javafx.scene.Scene}. */
     public SplitPane getRoot() {
         return root;
-    }
-
-    private GridRenderer renderer() {
-        return renderer;
     }
 
     private void wireButtons() {

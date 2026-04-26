@@ -18,6 +18,12 @@ import com.predprey.sim.SimulationParameters;
  */
 public class Rabbit extends Animal {
 
+    /**
+     * @param x      starting column
+     * @param y      starting row
+     * @param energy starting energy reserve
+     * @param traits inherited (or default) trait bundle
+     */
     public Rabbit(int x, int y, double energy, Traits traits) {
         super(x, y, energy, traits);
     }
@@ -41,18 +47,19 @@ public class Rabbit extends Animal {
 
         eatGrassHere(world, p);
         moveRandomly(world);
-        if (!isAlive()) return;
         tryReproduce(world, p);
     }
 
+    /** Consume the grass on this rabbit's current cell, if any, gaining energy. */
     private void eatGrassHere(World world, SimulationParameters p) {
-        Cell cell = world.getGrid().getCell(getX(), getY());
-        if (cell.hasGrass()) {
-            cell.setGrass(false);
+        Grid grid = world.getGrid();
+        if (grid.getCell(getX(), getY()).hasGrass()) {
+            grid.setGrass(getX(), getY(), false);
             changeEnergy(p.getRabbitEnergyFromGrass());
         }
     }
 
+    /** Step into a randomly chosen empty Moore-neighbour, or stay put if none is free. */
     private void moveRandomly(World world) {
         Cell target = world.findEmptyAdjacent(getX(), getY());
         if (target != null) {
@@ -60,6 +67,12 @@ public class Rabbit extends Animal {
         }
     }
 
+    /**
+     * If energy ≥ {@code traits.reproductionThreshold} and an adjacent cell is
+     * free, split the parent's energy in half and place a mutated-trait child
+     * in that cell. The child is buffered into {@code pendingBirths} and
+     * doesn't act until the next tick.
+     */
     private void tryReproduce(World world, SimulationParameters p) {
         if (getEnergy() < getTraits().getReproductionThreshold()) return;
 

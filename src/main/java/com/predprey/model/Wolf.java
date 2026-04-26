@@ -19,6 +19,12 @@ import com.predprey.sim.SimulationParameters;
  */
 public class Wolf extends Animal {
 
+    /**
+     * @param x      starting column
+     * @param y      starting row
+     * @param energy starting energy reserve
+     * @param traits inherited (or default) trait bundle
+     */
     public Wolf(int x, int y, double energy, Traits traits) {
         super(x, y, energy, traits);
     }
@@ -44,7 +50,6 @@ public class Wolf extends Animal {
         if (!hunted) {
             moveRandomly(world);
         }
-        if (!isAlive()) return;
         tryReproduce(world, p);
     }
 
@@ -71,9 +76,10 @@ public class Wolf extends Animal {
         if (target.isOccupied()) {
             Animal occ = target.getOccupant();
             if (occ.isAlive() && occ.getSpecies() == Species.RABBIT) {
-                // Eat: kill prey, take the cell, gain energy.
+                // Eat: kill prey, take its cell, gain energy. The setOccupant
+                // call below overwrites the dead rabbit reference, so no
+                // explicit clearOccupant on `target` is needed.
                 occ.kill();
-                target.clearOccupant();
                 Cell origin = g.getCell(getX(), getY());
                 origin.clearOccupant();
                 target.setOccupant(this);
@@ -81,15 +87,17 @@ public class Wolf extends Animal {
                 changeEnergy(p.getWolfEnergyFromRabbit());
                 return true;
             }
-            // Cell is blocked by a non-prey occupant — abort the step but
-            // still treat it as "hunting" so we don't wander randomly.
-            return true;
+            // Cell is blocked by another wolf. Returning false lets the
+            // caller fall through to random movement so the wolf doesn't
+            // freeze staring at unreachable prey in dense packs.
+            return false;
         }
 
         world.moveTo(this, targetX, targetY);
         return true;
     }
 
+    /** Step into a randomly chosen empty Moore-neighbour, or stay put if none is free. */
     private void moveRandomly(World world) {
         Cell target = world.findEmptyAdjacent(getX(), getY());
         if (target != null) {
@@ -97,6 +105,12 @@ public class Wolf extends Animal {
         }
     }
 
+    /**
+     * If energy ≥ {@code traits.reproductionThreshold} and an adjacent cell is
+     * free, split the parent's energy in half and place a mutated-trait pup
+     * in that cell. The pup is buffered into {@code pendingBirths} and doesn't
+     * act until the next tick.
+     */
     private void tryReproduce(World world, SimulationParameters p) {
         if (getEnergy() < getTraits().getReproductionThreshold()) return;
 

@@ -33,7 +33,19 @@
       "Bash(mvn -B -q compile)",
       "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 200 42)",
       "Bash(java -cp target/classes com.predprey.SimulationSmokeTest 100 42)",
-      "Bash(javac -d target/classes -cp target/classes src/test/java/com/predprey/SimulationSmokeTest.java)"
+      "Bash(javac -d target/classes -cp target/classes src/test/java/com/predprey/SimulationSmokeTest.java)",
+      "Bash(mvn -q -DskipTests compile)",
+      "Bash(java -cp /home/junu/Documents/Projects/Java/Predator-Prey-Ecosystem-Simulator/target/classes com.predprey.SimulationSmokeTest 50 42)",
+      "Bash(mvn -q clean)",
+      "Bash(java -cp /home/junu/Documents/Projects/Java/Predator-Prey-Ecosystem-Simulator/target/classes com.predprey.SimulationSmokeTest 5 42)",
+      "Bash(mvn -q test-compile)",
+      "Bash(java -cp /home/junu/Documents/Projects/Java/Predator-Prey-Ecosystem-Simulator/target/classes:/home/junu/Documents/Projects/Java/Predator-Prey-Ecosystem-Simulator/target/test-classes com.predprey.SimulationSmokeTest 200 42)",
+      "Bash(mvn -B javadoc:javadoc)",
+      "Read(//usr/lib/jvm/java-25-openjdk/**)",
+      "Bash(JAVA_HOME=/usr/lib/jvm/java-25-openjdk mvn -B -q javadoc:javadoc)",
+      "Bash(rpm -q java-25-openjdk-devel)",
+      "Bash(JAVA_HOME=/usr/lib/jvm/java-21-openjdk mvn -B -q javadoc:javadoc)",
+      "Bash(xargs -r dirname)"
     ]
   }
 }

@@ -43,6 +43,13 @@ public class TraitEvolutionChart {
     private double baseRabbitRepro;
     private double baseRabbitAge;
 
+    /**
+     * Build the chart and capture the initial trait-baseline values from
+     * {@code params}.
+     *
+     * @param params the simulation parameters whose default trait values
+     *               provide the initial normalisation baseline
+     */
     public TraitEvolutionChart(SimulationParameters params) {
         xAxis = new NumberAxis();
         xAxis.setLabel("Tick");
@@ -79,6 +86,7 @@ public class TraitEvolutionChart {
         captureBaseline(params);
     }
 
+    /** @return the underlying JavaFX node to add into a scene graph. */
     public LineChart<Number, Number> getChart() {
         return chart;
     }

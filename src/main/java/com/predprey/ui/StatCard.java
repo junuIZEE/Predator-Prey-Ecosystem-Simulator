@@ -13,6 +13,9 @@ public class StatCard {
     private final VBox root;
     private final Label valueLabel;
 
+    /**
+     * @param title the static label shown at the top of the card (e.g. {@code "RABBITS"})
+     */
     public StatCard(String title) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("stat-title");
@@ -23,10 +26,16 @@ public class StatCard {
         root.setMaxWidth(Double.MAX_VALUE);
     }
 
+    /** @return the JavaFX node to mount in a parent layout. */
     public VBox getRoot() {
         return root;
     }
 
+    /**
+     * Replace the displayed value text. Pass {@code "--"} to indicate no data.
+     *
+     * @param value text to display in the value slot
+     */
     public void setValue(String value) {
         valueLabel.setText(value);
     }

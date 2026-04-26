@@ -35,14 +35,25 @@ public final class Traits {
         this.maxAge = maxAge;
     }
 
+    /**
+     * @return how far (in cells, Chebyshev distance) the carrier can sense
+     *         prey. Only meaningful for predators.
+     */
     public double getVisionRange() {
         return visionRange;
     }
 
+    /**
+     * @return energy level at or above which the carrier will attempt to
+     *         reproduce on its next tick.
+     */
     public double getReproductionThreshold() {
         return reproductionThreshold;
     }
 
+    /**
+     * @return age (in simulation ticks) at which the carrier dies of old age.
+     */
     public double getMaxAge() {
         return maxAge;
     }

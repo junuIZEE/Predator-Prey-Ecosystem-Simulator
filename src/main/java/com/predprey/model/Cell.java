@@ -37,12 +37,14 @@ public class Cell {
     public boolean hasGrass() { return hasGrass; }
 
     /**
-     * Set the grass state. Used by rabbits when they eat (sets to {@code false})
-     * and by the simulation's grass-regrowth pass (sets to {@code true}).
+     * Package-private grass-state mutator used only by {@link Grid}, which
+     * pairs the write with an update to its running grass counter. External
+     * callers must go through {@link Grid#setGrass(int, int, boolean)} so that
+     * counter and per-cell state stay in sync.
      *
      * @param hasGrass new grass state
      */
-    public void setGrass(boolean hasGrass) { this.hasGrass = hasGrass; }
+    void setGrass(boolean hasGrass) { this.hasGrass = hasGrass; }
 
     /** @return {@code true} if an animal currently stands on this cell. */
     public boolean isOccupied() { return occupant != null; }

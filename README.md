@@ -20,7 +20,7 @@ fall out of the agent rules.
   `maxAge` — passed from parent to offspring with a small random perturbation,
   enabling emergent natural-selection-like behaviour
 - Real-time JavaFX rendering with a colour-coded grid (green = grass,
-  tan = bare, white = rabbit, red = wolf) drawn on a `Canvas`
+  tan = bare, yellow = rabbit, red = wolf) drawn on a `Canvas`
 - Live JavaFX `LineChart` of rabbit and wolf populations with a rolling window
 - Start / Pause / Step / Reset controls and live-tunable sliders for speed,
   grass regrowth, mutation rate, default trait values, and initial populations
@@ -139,10 +139,12 @@ an 80×80 grid (verified across seeds 1, 7, 42, 100, 999, 12345 for ≥2000 tick
 | Initial wolves                   | 40      |                                        |
 | Initial grass coverage           | 0.5     | fraction of cells grassed at start     |
 | Grass regrowth rate              | 0.05    | per-cell probability per tick          |
+| Rabbit initial energy            | 10.0    | starting reserve at spawn              |
 | Rabbit step energy cost          | 0.6     |                                        |
 | Rabbit energy from grass         | 5.0     |                                        |
 | Rabbit reproduction threshold    | 12.0    | inheritable                            |
 | Rabbit max age                   | 50      | inheritable                            |
+| Wolf initial energy              | 20.0    | starting reserve at spawn              |
 | Wolf step energy cost            | 2.5     |                                        |
 | Wolf energy from rabbit          | 7.0     |                                        |
 | Wolf reproduction threshold      | 45.0    | inheritable                            |

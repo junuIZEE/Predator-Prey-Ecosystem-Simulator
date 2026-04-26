@@ -1,7 +1,6 @@
 package com.predprey.sim;
 
 import com.predprey.model.Animal;
-import com.predprey.model.Cell;
 import com.predprey.model.Grid;
 import com.predprey.model.Rabbit;
 import com.predprey.model.Species;
@@ -27,8 +26,17 @@ public class Simulation {
     private World world;
     private int currentStep;
     private final List<PopulationSnapshot> history = new ArrayList<>();
+    private final List<PopulationSnapshot> historyView = Collections.unmodifiableList(history);
     private long seed;
 
+    /**
+     * Build a fresh simulation against the supplied parameters and seed and
+     * immediately {@link #reset()} it (so the world is populated with the
+     * configured initial animals/grass and an initial snapshot is recorded).
+     *
+     * @param parameters live tunables; mutated externally by the UI
+     * @param seed       seed for the world's {@link java.util.Random}
+     */
     public Simulation(SimulationParameters parameters, long seed) {
         this.parameters = parameters;
         this.seed = seed;
@@ -48,20 +56,40 @@ public class Simulation {
         recordSnapshot();
     }
 
-    /** Replace the seed used for the next reset (does not mutate the running world). */
+    /**
+     * Replace the seed used for the next {@link #reset()} (does not mutate the
+     * currently-running world).
+     *
+     * @param seed new seed value
+     */
     public void setSeed(long seed) {
         this.seed = seed;
     }
 
+    /** @return the seed that will be used by the next call to {@link #reset()}. */
     public long getSeed() {
         return seed;
     }
 
+    /** @return the live, mutable parameters bundle. */
     public SimulationParameters getParameters() { return parameters; }
-    public World getWorld() { return world; }
-    public int getCurrentStep() { return currentStep; }
-    public List<PopulationSnapshot> getHistory() { return history; }
 
+    /** @return the live world (grid + animal list) being simulated. */
+    public World getWorld() { return world; }
+
+    /** @return the number of ticks executed since the last {@link #reset()}. */
+    public int getCurrentStep() { return currentStep; }
+
+    /**
+     * @return an unmodifiable live view of the per-tick
+     *         {@link PopulationSnapshot} history, oldest first. Index 0 is
+     *         the initial snapshot taken before any {@code step()} ran.
+     *         Iteration observes future appends; {@code add}/{@code remove}
+     *         throw {@link UnsupportedOperationException}.
+     */
+    public List<PopulationSnapshot> getHistory() { return historyView; }
+
+    /** @return the most recent snapshot, or {@code null} if none have been taken. */
     public PopulationSnapshot getLatestSnapshot() {
         return history.isEmpty() ? null : history.get(history.size() - 1);
     }
@@ -95,7 +123,7 @@ public class Simulation {
         double coverage = parameters.getInitialGrassCoverage();
         for (int x = 0; x < g.getWidth(); x++) {
             for (int y = 0; y < g.getHeight(); y++) {
-                g.getCell(x, y).setGrass(r.nextDouble() < coverage);
+                g.setGrass(x, y, r.nextDouble() < coverage);
             }
         }
     }
@@ -139,16 +167,15 @@ public class Simulation {
         double rate = parameters.getGrassRegrowthRate();
         for (int x = 0; x < g.getWidth(); x++) {
             for (int y = 0; y < g.getHeight(); y++) {
-                Cell c = g.getCell(x, y);
-                if (!c.hasGrass() && r.nextDouble() < rate) {
-                    c.setGrass(true);
+                if (!g.getCell(x, y).hasGrass() && r.nextDouble() < rate) {
+                    g.setGrass(x, y, true);
                 }
             }
         }
     }
 
     private void recordSnapshot() {
-        int rabbits = 0, wolves = 0, grassCells = 0;
+        int rabbits = 0, wolves = 0;
         double sumRabbitRepro = 0, sumRabbitAge = 0;
         double sumWolfVision = 0, sumWolfRepro = 0, sumWolfAge = 0;
 
@@ -165,18 +192,11 @@ public class Simulation {
             }
         }
 
-        Grid g = world.getGrid();
-        for (int x = 0; x < g.getWidth(); x++) {
-            for (int y = 0; y < g.getHeight(); y++) {
-                if (g.getCell(x, y).hasGrass()) grassCells++;
-            }
-        }
-
         history.add(new PopulationSnapshot(
                 currentStep,
                 rabbits,
                 wolves,
-                grassCells,
+                world.getGrid().getGrassCount(),
                 rabbits == 0 ? 0 : sumRabbitRepro / rabbits,
                 rabbits == 0 ? 0 : sumRabbitAge / rabbits,
                 wolves == 0 ? 0 : sumWolfVision / wolves,

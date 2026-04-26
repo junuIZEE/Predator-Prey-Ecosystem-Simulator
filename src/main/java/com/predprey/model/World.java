@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+
 /**
  * High-level facade through which {@link Animal}s interact with the simulated
  * environment. Owns the {@link Grid}, the master list of live animals, the
@@ -22,18 +23,44 @@ public class World {
     private final SimulationParameters parameters;
     private final Random random;
     private final List<Animal> animals = new ArrayList<>();
+    private final List<Animal> animalsView = Collections.unmodifiableList(animals);
     private final List<Animal> pendingBirths = new ArrayList<>();
 
+    /**
+     * Construct an empty world. The grid is sized from {@code parameters} but
+     * no grass and no animals are placed; that is the {@link com.predprey.sim.Simulation}'s
+     * responsibility.
+     *
+     * @param parameters live tunables to expose to animals during {@code act()}
+     * @param seed       seed for the shared {@link Random}; same seed → same dynamics
+     */
     public World(SimulationParameters parameters, long seed) {
         this.parameters = parameters;
         this.grid = new Grid(parameters.getGridWidth(), parameters.getGridHeight());
         this.random = new Random(seed);
     }
 
+    /** @return the underlying {@link Grid} of cells. */
     public Grid getGrid() { return grid; }
+
+    /** @return the live, mutable simulation parameters. */
     public SimulationParameters getParameters() { return parameters; }
+
+    /**
+     * @return the shared seeded {@link Random} source. Animals draw from this
+     *         so the simulation remains deterministic given the same seed.
+     */
     public Random getRandom() { return random; }
-    public List<Animal> getAnimals() { return animals; }
+
+    /**
+     * @return an unmodifiable live view of the master animal list. Iteration
+     *         observes ongoing changes (births, deaths) but {@code add} or
+     *         {@code remove} on the returned list throws
+     *         {@link UnsupportedOperationException}. Use {@link #placeAnimal},
+     *         {@link #scheduleBirth}, and the kill-then-{@link #commitTick}
+     *         pattern to mutate.
+     */
+    public List<Animal> getAnimals() { return animalsView; }
 
     /**
      * Place an animal on its starting cell. Used during world initialization.
